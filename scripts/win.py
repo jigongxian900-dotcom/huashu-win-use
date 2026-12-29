@@ -27,7 +27,7 @@ user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
 
 USAGE = """\
-  win probe <hwnd|进程名|exe路径> [--cdp]   只读检查版本、同名窗口、应用档案与可用通道
+  win version                              本机版本和语义引擎状态\n  win probe <hwnd|进程名|exe路径> [--cdp]   只读检查版本、同名窗口、应用档案与可用通道
   win snapshot <hwnd>                       同窗口 agent-desktop 快照，没有可用 ref 时查 UIA
   win ref <hwnd> <click|get|is|type|set-value|toggle|select|scroll> <@snapshot:eN> [值或属性]  仅语义方式\n  win check-update                          只查 Mac 上游版本标签，不下载或覆盖文件
 用法（坐标三种写法通用：<=1 归一化 / >1 窗口内点数 / x y @截图.png 按图上像素；加 --dry 只解析不执行）:
@@ -1367,7 +1367,7 @@ def cmd_ax(rest):
     print("\u2192 L1 \u6709\u5e0c\u671b\uff0c\u4f46\u5fc5\u987b win axset \u5b9e\u5199\u5e76\u622a\u56fe\u770b\u72b6\u6001\u6307\u793a\u5668\u624d\u7b97\u6570" if n >= 1 else "\u2192 L1 \u65e0\u671b\uff1aChromium \u7cfb\u8d70 CDP\uff0c\u5176\u5b83\u8d70 L2 \u5750\u6807")
 
 def cmd_axset(rest):
-    if len(rest) < 2:
+    if len(rest) != 2:
         die("\u7528\u6cd5: win axset <pid> <\u6587\u672c>")
     pid, text = int(rest[0]), rest[1]
     ok, rb, note = uia_set_text(pid, text)
@@ -1751,6 +1751,15 @@ def cmd_snapshot(rest):
         receipt=receipt(t), elements=elems, next_step=f"see {hwnd}"),ensure_ascii=False))
 
 
+def cmd_version(rest):
+    if rest:
+        die("用法: win version")
+    meta=(Path(__file__).resolve().parents[1]/"SKILL.md").read_text(encoding="utf-8")
+    version=re.search(r'^  version: "([0-9.]+)"',meta,re.M).group(1)
+    baseline=re.search(r'^  upstream_version: "([0-9.]+)"',meta,re.M).group(1)
+    print(json.dumps(dict(skill="huashu-win-use",version=version,mac_baseline=baseline,
+                          agent_desktop=bool(desktop_cmd()),platform=sys.platform)))
+
 def cmd_update(rest):
     if rest:
         die("用法: win check-update")
@@ -1767,7 +1776,7 @@ def cmd_update(rest):
     print(f"Mac baseline={current} latest={latest} review_needed={key(latest)>key(current)}")
 
 
-COMMANDS.update({"ref":cmd_ref, "probe":cmd_probe, "snapshot":cmd_snapshot, "check-update":cmd_update})
+COMMANDS.update({"version":cmd_version, "ref":cmd_ref, "probe":cmd_probe, "snapshot":cmd_snapshot, "check-update":cmd_update})
 def main():
     args = sys.argv
     if len(args) < 2 or args[1] in ("-h", "--help", "help"):

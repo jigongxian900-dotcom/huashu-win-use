@@ -53,7 +53,11 @@ def reconcile(sha,cfg,bootstrap=False):
         package=materialize(sha,Path(d)/"huashu-win-use")
         if not marker.exists():
             must(digest(live)==digest(package),"initial content mismatch")
-        verify(package,STATE)
+        try:
+            verify(package,STATE)
+        except Exception:
+            dump(STATE/'rejected.json',dict(commit=sha,reason='preinstall verification failed'))
+            raise
         with exclusive(lock):
             if not marker.exists():
                 must(digest(live)==digest(package),"initial files changed")
@@ -135,6 +139,9 @@ def publish(sha,pkg,obj,stage):
     must(sha==pkg["base"],"stale candidate")
     edits=apply_edits(pkg,obj)
     for f,text in edits.items(): write(stage/f,text.encode())
+    # Preserve the diff even when the platform needs manual follow-up.
+    for f,text in edits.items():
+        write(STATE/'queue'/pkg['ticket']/'preview'/(f+'.txt'),text.encode())
     if not edits or pkg['incomplete']:
         record("review_required",ticket=pkg['ticket'],reason="partial or platform-specific",
                summary=str(obj.get('summary',''))[:400])

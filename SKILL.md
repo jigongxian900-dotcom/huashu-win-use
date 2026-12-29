@@ -12,7 +12,7 @@ metadata:
 
 ## 入口与观察
 
-在 PowerShell 将 `$win` 指向本文件同目录的 [win.ps1](win.ps1)。非 PowerShell 宿主可执行 `pwsh -NoProfile -File <技能目录>/win.ps1 --help`。从任意工作目录运行 `& $win --help`。环境缺失时按 [README](README.md) 配置。以下变量由当前任务提供，窗口句柄用十进制，进程号用 `$targetPid`，不要使用 PowerShell 的只读变量 `$PID`。
+在 PowerShell 将 `$win` 指向本文件同目录的 [win.ps1](win.ps1)。非 PowerShell 宿主可执行 `pwsh -NoProfile -File <技能目录>/win.ps1 --help`。从任意工作目录运行 `& $win version` 检查运行时，使用 `& $win --help` 查看命令。环境缺失时按 [README](README.md) 配置。以下变量由当前任务提供，窗口句柄用十进制，进程号用 `$targetPid`，不要使用 PowerShell 的只读变量 `$PID`。
 
 1. 用 `& $win windows $app` 按名称或标题找窗口。新应用运行 `& $win probe $hwnd`，核对路径、进程、版本及窗口。也可传进程名或 exe 路径。多个候选先确认目标句柄。只有已获授权检查目标进程的本地调试接口时才加 `--cdp`。
 2. 用 `& $win snapshot $hwnd` 查看当前窗口。检查具体目标控件及其操作能力，标题栏按钮不代表正文可操作。窗口最小化、被系统隐藏或身份变化时，重新观察，不切换用户桌面。

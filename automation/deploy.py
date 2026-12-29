@@ -73,6 +73,10 @@ def verify(root,state):
         stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding="utf8",timeout=200)
     write(state/"test-last.log",res.stdout.encode())
     must(res.returncode==0 and re.search(r"Ran (?:1[3-9]|[2-9]\d|\d{3,}) tests",res.stdout),"native tests failed")
+    # Also exercise new approved regression cases, without replacing the baseline suite.
+    if (root/'tests/test_port.py').read_bytes().replace(b"\r\n",b"\n") != (ROOT/'tests/test_port.py').read_bytes().replace(b"\r\n",b"\n"):
+        run([sys.executable,root/'tests/test_port.py'],timeout=200,env={"PORT_TEST_ROOT":str(root)})
+    run([sys.executable,ROOT/'tests/test_update.py'],timeout=80)
     # The validator, when present, is from the trusted local workspace.
     checker=Path(read(state/'config.json')['skill']).parent/'oil-skill-creator/scripts/validate_skill.py'
     if checker.is_file():
